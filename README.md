@@ -9,11 +9,11 @@ A **security-hardened** Spring Boot word guessing game similar to Wordle, featur
 ## 🎯 Quick Start
 
 ```bash
-# Clone and navigate to project
+# Navigate to project directory
 cd /Users/mba/Desktop/TFC_NGDE/q-words-workshop-all/java
 
-# Start the application
-mvn spring-boot:run
+# Build and start the application
+mvn clean spring-boot:run
 
 # Play the game
 open http://localhost:8090
@@ -150,22 +150,30 @@ BUILD SUCCESS
 
 ### Project Structure
 ```
-src/main/java/com/sample/qwords/
-├── QWordsApplication.java          # Main application
-├── controller/                     # Web controllers (3 classes)
-├── model/                          # Domain models (2 classes)
-├── service/                        # Business services (1 class)
-├── repository/                     # Data access (1 class)
-├── config/                         # Security & configuration (3 classes)
-└── utils/                          # Utilities (2 classes)
-
-src/main/resources/
-├── application*.properties         # Environment configurations
-├── words.txt                       # Game word list (37 words)
-├── static/                         # Local Bootstrap assets
-└── templates/                      # Thymeleaf templates (3 files)
-
-src/test/java/                      # 205 comprehensive tests
+java/
+├── src/
+│   ├── main/
+│   │   ├── java/com/sample/qwords/
+│   │   │   ├── QWordsApplication.java          # Main application
+│   │   │   ├── controller/                     # Web controllers (3 classes)
+│   │   │   ├── model/                          # Domain models (2 classes)
+│   │   │   ├── service/                        # Business services (1 class)
+│   │   │   ├── repository/                     # Data access (1 class)
+│   │   │   ├── config/                         # Security & configuration (3 classes)
+│   │   │   └── utils/                          # Utilities (2 classes)
+│   │   └── resources/
+│   │       ├── application*.properties         # Environment configurations
+│   │       ├── words.txt                       # Game word list (37 words)
+│   │       ├── static/                         # Local Bootstrap assets
+│   │       └── templates/                      # Thymeleaf templates (3 files)
+│   └── test/java/                              # 205 comprehensive tests
+├── .amazonq/                                   # Amazon Q configuration
+├── .vscode/                                    # VS Code settings
+├── .gitignore                                  # Git ignore patterns
+├── devfile.yaml                                # Development environment config
+├── pom.xml                                     # Maven configuration
+├── README.md                                   # This documentation
+└── CLEANUP_SUMMARY.md                          # Recent cleanup details
 ```
 
 ### Environment Configurations
@@ -193,7 +201,7 @@ management.endpoints.web.exposure.include=health,info,env,beans
 
 ### Build & Run
 ```bash
-# Build application
+# Clean build and package
 mvn clean package
 
 # Run with default profile
@@ -204,6 +212,9 @@ java -jar target/qwords-1.0.0.jar --spring.profiles.active=prod
 
 # Run with custom port
 java -jar target/qwords-1.0.0.jar --server.port=8080
+
+# Development mode (with auto-reload)
+mvn clean spring-boot:run
 ```
 
 ### Health Monitoring
@@ -322,12 +333,45 @@ mvn test -X                       # Debug mode
 
 ---
 
+---
+
+## 🧹 Project Maintenance
+
+### Recent Cleanup (August 2025)
+The project has been thoroughly cleaned to maintain code quality and repository hygiene:
+
+**✅ Removed Orphaned Files:**
+- Standalone test files outside proper test structure
+- Compiled `.class` files from source control
+- Runtime log files and temporary artifacts
+- Template and example files not part of the application
+
+**✅ Enhanced Configuration:**
+- Updated `.gitignore` with comprehensive patterns
+- Organized project structure for better maintainability
+- Preserved all essential functionality and tests
+
+**✅ Verification:**
+- All 205 tests continue to pass ✅
+- Clean build process: `mvn clean compile test`
+- No functionality lost during cleanup
+
+For detailed cleanup information, see `CLEANUP_SUMMARY.md`.
+
+### Best Practices
+- **Clean Builds**: Always use `mvn clean` before important builds
+- **Test First**: Run tests before committing changes
+- **No Build Artifacts**: The `target/` directory is excluded from Git
+- **Proper Test Structure**: All tests belong in `src/test/java/`
+
+---
+
 ## 📝 License & Usage
 
 This project demonstrates **security best practices** in Spring Boot applications and is intended for **educational purposes**.
 
-**🎮 Ready to play securely? Start with `mvn spring-boot:run` and visit `http://localhost:8090`!**
+**🎮 Ready to play securely? Start with `mvn clean spring-boot:run` and visit `http://localhost:8090`!**
 
 ---
 
-**Security Status: ✅ Enterprise-Ready | Test Coverage: 205 Tests | Privacy: ⭐⭐⭐⭐⭐**
+**Security Status: ✅ Enterprise-Ready | Test Coverage: 205 Tests | Project Status: 🧹 Recently Cleaned | Privacy: ⭐⭐⭐⭐⭐**

@@ -1,0 +1,30 @@
+# IDE files
+.idea/
+.vscode/
+
+# Build artifacts
+target/
+temp/
+temp/*
+
+# Maven wrapper (if not needed)
+mvnw
+mvnw.cmd
+.mvn/
+
+# Compiled class files
+*.class
+
+# Log files
+*.log
+logs/
+
+# OS generated files
+.DS_Store
+**/.DS_Store
+
+# Temporary files
+exclude.lst
+
+# Language specific
+python/

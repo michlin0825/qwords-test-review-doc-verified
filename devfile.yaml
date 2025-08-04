@@ -7,7 +7,7 @@ commands:
   - id: install
     exec:
       component: dev
-      commandLine: "mvn dependency:resolve"
+      commandLine: "mvn clean dependency:resolve"
   - id: build
     exec:
       component: dev
@@ -15,4 +15,4 @@ commands:
   - id: test 
     exec:
       component: dev
-      commandLine: "mvn test"
+      commandLine: "mvn clean test"
