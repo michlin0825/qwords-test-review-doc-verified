@@ -279,11 +279,11 @@ public class GameControllerTest {
         Model model1 = mock(Model.class);
         Model model2 = mock(Model.class);
         
-        gameController.index("User1", model1);
-        gameController.index("User2", model2);
+        gameController.index("UserA", model1);
+        gameController.index("UserB", model2);
         
-        verify(model1).addAttribute("user", "User1");
-        verify(model2).addAttribute("user", "User2");
+        verify(model1).addAttribute("user", "UserA");
+        verify(model2).addAttribute("user", "UserB");
         verify(wordSelectionService, times(2)).selectNewWord();
     }
 

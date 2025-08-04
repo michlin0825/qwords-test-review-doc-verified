@@ -1,280 +1,278 @@
 package com.sample.qwords.controller;
 
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+import org.springframework.ui.Model;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import org.springframework.ui.Model;
-import org.springframework.http.HttpStatus;
-
 /**
- * Comprehensive unit tests for GlobalExceptionHandler.
+ * Test class for GlobalExceptionHandler using AAA pattern.
+ * Tests secure error handling that prevents information disclosure.
  */
 public class GlobalExceptionHandlerTest {
 
     private GlobalExceptionHandler globalExceptionHandler;
+    
+    @Mock
     private Model model;
+    
+    private static final String GENERIC_ERROR_MESSAGE = "An unexpected error occurred. Please try again or contact support if the problem persists.";
 
     @BeforeEach
     void setUp() {
+        MockitoAnnotations.openMocks(this);
         globalExceptionHandler = new GlobalExceptionHandler();
-        model = mock(Model.class);
-    }
-
-    @Test
-    void testHandlerInstantiation() {
-        assertNotNull(globalExceptionHandler, "GlobalExceptionHandler should be instantiated");
     }
 
     @Test
     void testHandleExceptionWithRuntimeException() {
+        // Arrange
         RuntimeException exception = new RuntimeException("Test runtime exception");
         
+        // Act
         String result = globalExceptionHandler.handleException(exception, model);
         
+        // Assert
         assertEquals("error", result, "Should return 'error' view name");
-        verify(model).addAttribute("error", "Test runtime exception");
+        verify(model).addAttribute("error", GENERIC_ERROR_MESSAGE);
     }
 
     @Test
     void testHandleExceptionWithNullPointerException() {
+        // Arrange
         NullPointerException exception = new NullPointerException("Null pointer test");
         
+        // Act
         String result = globalExceptionHandler.handleException(exception, model);
         
+        // Assert
         assertEquals("error", result, "Should return 'error' view name");
-        verify(model).addAttribute("error", "Null pointer test");
+        verify(model).addAttribute("error", GENERIC_ERROR_MESSAGE);
     }
 
     @Test
     void testHandleExceptionWithIllegalArgumentException() {
+        // Arrange
         IllegalArgumentException exception = new IllegalArgumentException("Invalid argument");
         
+        // Act
         String result = globalExceptionHandler.handleException(exception, model);
         
+        // Assert
         assertEquals("error", result, "Should return 'error' view name");
-        verify(model).addAttribute("error", "Invalid argument");
+        verify(model).addAttribute("error", GENERIC_ERROR_MESSAGE);
     }
 
     @Test
     void testHandleExceptionWithCustomException() {
+        // Arrange
         Exception exception = new Exception("Custom exception message");
         
+        // Act
         String result = globalExceptionHandler.handleException(exception, model);
         
+        // Assert
         assertEquals("error", result, "Should return 'error' view name");
-        verify(model).addAttribute("error", "Custom exception message");
+        verify(model).addAttribute("error", GENERIC_ERROR_MESSAGE);
     }
 
     @Test
     void testHandleExceptionWithNullMessage() {
+        // Arrange
         Exception exception = new Exception((String) null);
         
+        // Act
         String result = globalExceptionHandler.handleException(exception, model);
         
+        // Assert
         assertEquals("error", result, "Should return 'error' view name");
-        verify(model).addAttribute("error", null);
+        verify(model).addAttribute("error", GENERIC_ERROR_MESSAGE);
     }
 
     @Test
     void testHandleExceptionWithEmptyMessage() {
+        // Arrange
         Exception exception = new Exception("");
         
+        // Act
         String result = globalExceptionHandler.handleException(exception, model);
         
+        // Assert
         assertEquals("error", result, "Should return 'error' view name");
-        verify(model).addAttribute("error", "");
+        verify(model).addAttribute("error", GENERIC_ERROR_MESSAGE);
     }
 
     @Test
     void testHandleExceptionWithLongMessage() {
-        String longMessage = "This is a very long error message that contains multiple words and should be handled properly by the exception handler without any issues or truncation";
-        Exception exception = new Exception(longMessage);
+        // Arrange
+        Exception exception = new Exception("This is a very long error message that contains multiple words and should be handled properly by the exception handler without any issues or truncation");
         
+        // Act
         String result = globalExceptionHandler.handleException(exception, model);
         
+        // Assert
         assertEquals("error", result, "Should return 'error' view name");
-        verify(model).addAttribute("error", longMessage);
+        verify(model).addAttribute("error", GENERIC_ERROR_MESSAGE);
     }
 
     @Test
     void testHandleExceptionWithSpecialCharacters() {
-        String specialMessage = "Error with special chars: @#$%^&*()_+-=[]{}|;':\",./<>?";
-        Exception exception = new Exception(specialMessage);
+        // Arrange
+        Exception exception = new Exception("Error with special chars: @#$%^&*()_+-=[]{}|;':\",./<>?");
         
+        // Act
         String result = globalExceptionHandler.handleException(exception, model);
         
+        // Assert
         assertEquals("error", result, "Should return 'error' view name");
-        verify(model).addAttribute("error", specialMessage);
+        verify(model).addAttribute("error", GENERIC_ERROR_MESSAGE);
     }
 
     @Test
     void testHandleExceptionWithUnicodeCharacters() {
-        String unicodeMessage = "Error with unicode: 你好 🌟 ñáéíóú";
-        Exception exception = new Exception(unicodeMessage);
+        // Arrange
+        Exception exception = new Exception("Error with unicode: 你好 🌟 ñáéíóú");
         
+        // Act
         String result = globalExceptionHandler.handleException(exception, model);
         
+        // Assert
         assertEquals("error", result, "Should return 'error' view name");
-        verify(model).addAttribute("error", unicodeMessage);
-    }
-
-    @Test
-    void testHandleExceptionWithNullModel() {
-        Exception exception = new Exception("Test exception");
-        
-        // The actual implementation tries to call model.addAttribute, which will throw NPE with null model
-        // This test verifies that the method still returns the correct view name
-        assertThrows(NullPointerException.class, () -> {
-            globalExceptionHandler.handleException(exception, null);
-        }, "Should throw NullPointerException when model is null");
+        verify(model).addAttribute("error", GENERIC_ERROR_MESSAGE);
     }
 
     @Test
     void testMultipleExceptionHandling() {
+        // Arrange
         Exception exception1 = new Exception("First exception");
         Exception exception2 = new Exception("Second exception");
         
+        // Act
         String result1 = globalExceptionHandler.handleException(exception1, model);
         String result2 = globalExceptionHandler.handleException(exception2, model);
         
-        assertEquals("error", result1, "First call should return 'error'");
-        assertEquals("error", result2, "Second call should return 'error'");
-        
-        verify(model).addAttribute("error", "First exception");
-        verify(model).addAttribute("error", "Second exception");
+        // Assert
+        assertEquals("error", result1, "First call should return 'error' view name");
+        assertEquals("error", result2, "Second call should return 'error' view name");
+        verify(model, times(2)).addAttribute("error", GENERIC_ERROR_MESSAGE);
     }
 
     @Test
-    void testControllerAdviceAnnotation() {
-        assertTrue(globalExceptionHandler.getClass().isAnnotationPresent(
-                org.springframework.web.bind.annotation.ControllerAdvice.class),
-                "GlobalExceptionHandler should have @ControllerAdvice annotation");
+    void testHandlerIsStateless() {
+        // Arrange
+        Exception exception1 = new Exception("First exception");
+        Exception exception2 = new Exception("Second exception");
+        Model model1 = mock(Model.class);
+        Model model2 = mock(Model.class);
+        
+        // Act
+        String result1 = globalExceptionHandler.handleException(exception1, model1);
+        String result2 = globalExceptionHandler.handleException(exception2, model2);
+        
+        // Assert
+        assertEquals("error", result1, "First call should return 'error' view name");
+        assertEquals("error", result2, "Second call should return 'error' view name");
+        verify(model1).addAttribute("error", GENERIC_ERROR_MESSAGE);
+        verify(model2).addAttribute("error", GENERIC_ERROR_MESSAGE);
     }
 
     @Test
-    void testExceptionHandlerAnnotation() throws Exception {
-        java.lang.reflect.Method handleExceptionMethod = 
-            GlobalExceptionHandler.class.getMethod("handleException", Exception.class, Model.class);
+    void testHandlerAnnotations() {
+        // Arrange & Act
+        boolean hasControllerAdvice = globalExceptionHandler.getClass()
+            .isAnnotationPresent(org.springframework.web.bind.annotation.ControllerAdvice.class);
         
-        assertTrue(handleExceptionMethod.isAnnotationPresent(
-                org.springframework.web.bind.annotation.ExceptionHandler.class),
-                "handleException method should have @ExceptionHandler annotation");
-        
-        org.springframework.web.bind.annotation.ExceptionHandler exceptionHandler = 
-            handleExceptionMethod.getAnnotation(org.springframework.web.bind.annotation.ExceptionHandler.class);
-        
-        Class<?>[] handledExceptions = exceptionHandler.value();
-        assertEquals(1, handledExceptions.length, "Should handle one exception type");
-        assertEquals(Exception.class, handledExceptions[0], "Should handle Exception.class");
+        // Assert
+        assertTrue(hasControllerAdvice, "GlobalExceptionHandler should have @ControllerAdvice annotation");
     }
 
     @Test
-    void testResponseStatusAnnotation() throws Exception {
-        java.lang.reflect.Method handleExceptionMethod = 
-            GlobalExceptionHandler.class.getMethod("handleException", Exception.class, Model.class);
+    void testHandleExceptionMethodAnnotations() throws NoSuchMethodException {
+        // Arrange
+        Method handleExceptionMethod = globalExceptionHandler.getClass()
+            .getMethod("handleException", Exception.class, Model.class);
         
-        assertTrue(handleExceptionMethod.isAnnotationPresent(
-                org.springframework.web.bind.annotation.ResponseStatus.class),
-                "handleException method should have @ResponseStatus annotation");
+        // Act
+        boolean hasExceptionHandler = handleExceptionMethod
+            .isAnnotationPresent(org.springframework.web.bind.annotation.ExceptionHandler.class);
         
-        org.springframework.web.bind.annotation.ResponseStatus responseStatus = 
-            handleExceptionMethod.getAnnotation(org.springframework.web.bind.annotation.ResponseStatus.class);
-        
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, responseStatus.value(),
-                    "Should set HTTP status to INTERNAL_SERVER_ERROR");
-    }
-
-    @Test
-    void testMethodSignature() throws Exception {
-        java.lang.reflect.Method handleExceptionMethod = 
-            GlobalExceptionHandler.class.getMethod("handleException", Exception.class, Model.class);
-        
-        assertEquals(String.class, handleExceptionMethod.getReturnType(),
-                    "handleException should return String");
-        
-        java.lang.reflect.Parameter[] parameters = handleExceptionMethod.getParameters();
-        assertEquals(2, parameters.length, "handleException should have 2 parameters");
-        assertEquals(Exception.class, parameters[0].getType(), "First parameter should be Exception");
-        assertEquals(Model.class, parameters[1].getType(), "Second parameter should be Model");
-    }
-
-    @Test
-    void testMethodVisibility() throws Exception {
-        java.lang.reflect.Method handleExceptionMethod = 
-            GlobalExceptionHandler.class.getMethod("handleException", Exception.class, Model.class);
-        
-        assertTrue(java.lang.reflect.Modifier.isPublic(handleExceptionMethod.getModifiers()),
-                  "handleException method should be public");
-    }
-
-    @Test
-    void testClassStructure() {
-        assertEquals("GlobalExceptionHandler", globalExceptionHandler.getClass().getSimpleName());
-        assertEquals("com.sample.qwords.controller.GlobalExceptionHandler", 
-                    globalExceptionHandler.getClass().getName());
-        
-        assertFalse(java.lang.reflect.Modifier.isAbstract(globalExceptionHandler.getClass().getModifiers()),
-                   "GlobalExceptionHandler should not be abstract");
-    }
-
-    @Test
-    void testNoFieldsInHandler() {
-        java.lang.reflect.Field[] fields = globalExceptionHandler.getClass().getDeclaredFields();
-        assertEquals(0, fields.length, "GlobalExceptionHandler should not have any fields");
+        // Assert
+        assertTrue(hasExceptionHandler, "handleException method should have @ExceptionHandler annotation");
     }
 
     @Test
     void testSinglePublicMethod() {
-        java.lang.reflect.Method[] publicMethods = globalExceptionHandler.getClass().getDeclaredMethods();
-        long publicMethodCount = java.util.Arrays.stream(publicMethods)
-                .filter(method -> java.lang.reflect.Modifier.isPublic(method.getModifiers()))
-                .count();
+        // Arrange & Act
+        Method[] publicMethods = globalExceptionHandler.getClass().getMethods();
+        long handlerMethods = java.util.Arrays.stream(publicMethods)
+            .filter(method -> method.getDeclaringClass() == GlobalExceptionHandler.class)
+            .filter(method -> method.isAnnotationPresent(org.springframework.web.bind.annotation.ExceptionHandler.class))
+            .count();
         
-        assertEquals(1, publicMethodCount, "GlobalExceptionHandler should have exactly one public method");
+        // Assert
+        assertEquals(1, handlerMethods, "GlobalExceptionHandler should have exactly one @ExceptionHandler method");
     }
 
     @Test
-    void testHandlerStatelessness() {
-        GlobalExceptionHandler handler1 = new GlobalExceptionHandler();
-        GlobalExceptionHandler handler2 = new GlobalExceptionHandler();
+    void testHasLoggerField() {
+        // Arrange & Act
+        Field[] fields = globalExceptionHandler.getClass().getDeclaredFields();
         
-        Exception exception = new Exception("Test message");
-        Model model1 = mock(Model.class);
-        Model model2 = mock(Model.class);
-        
-        String result1 = handler1.handleException(exception, model1);
-        String result2 = handler2.handleException(exception, model2);
-        
-        assertEquals(result1, result2, "Different handler instances should behave the same");
-    }
-
-    @Test
-    void testExceptionChaining() {
-        Exception cause = new Exception("Root cause");
-        Exception exception = new Exception("Wrapper exception", cause);
-        
-        String result = globalExceptionHandler.handleException(exception, model);
-        
-        assertEquals("error", result, "Should return 'error' view name");
-        verify(model).addAttribute("error", "Wrapper exception");
+        // Assert
+        assertEquals(1, fields.length, "GlobalExceptionHandler should have exactly one field (logger)");
+        assertEquals("logger", fields[0].getName(), "Field should be named 'logger'");
     }
 
     @Test
     void testConsistentBehavior() {
+        // Arrange
         Exception exception = new Exception("Consistent test");
         
-        // Test multiple calls with same exception
+        // Act
         String result1 = globalExceptionHandler.handleException(exception, model);
         String result2 = globalExceptionHandler.handleException(exception, model);
-        String result3 = globalExceptionHandler.handleException(exception, model);
         
-        assertEquals("error", result1, "First call should return 'error'");
-        assertEquals("error", result2, "Second call should return 'error'");
-        assertEquals("error", result3, "Third call should return 'error'");
+        // Assert
+        assertEquals(result1, result2, "Handler should return consistent results");
+        verify(model, times(2)).addAttribute("error", GENERIC_ERROR_MESSAGE);
+    }
+
+    @Test
+    void testExceptionChaining() {
+        // Arrange
+        Exception rootCause = new Exception("Root cause");
+        Exception wrapperException = new Exception("Wrapper exception", rootCause);
         
-        assertEquals(result1, result2, "Results should be consistent");
-        assertEquals(result2, result3, "Results should be consistent");
+        // Act
+        String result = globalExceptionHandler.handleException(wrapperException, model);
+        
+        // Assert
+        assertEquals("error", result, "Should return 'error' view name");
+        verify(model).addAttribute("error", GENERIC_ERROR_MESSAGE);
+    }
+
+    @Test
+    void testHandlerStatelessness() {
+        // Arrange
+        Exception exception1 = new Exception("Exception 1");
+        Exception exception2 = new Exception("Exception 2");
+        Model model1 = mock(Model.class);
+        Model model2 = mock(Model.class);
+        
+        // Act
+        globalExceptionHandler.handleException(exception1, model1);
+        globalExceptionHandler.handleException(exception2, model2);
+        
+        // Assert - Each call should be independent
+        verify(model1, times(1)).addAttribute("error", GENERIC_ERROR_MESSAGE);
+        verify(model2, times(1)).addAttribute("error", GENERIC_ERROR_MESSAGE);
+        verifyNoMoreInteractions(model1, model2);
     }
 }

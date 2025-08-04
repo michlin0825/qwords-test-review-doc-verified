@@ -156,9 +156,9 @@ public class WordListTest {
     @Test
     void testGetRandomWord() {
         // Arrange
-        wordList.addWord("word1");
-        wordList.addWord("word2");
-        wordList.addWord("word3");
+        wordList.addWord("apple");
+        wordList.addWord("banana");
+        wordList.addWord("cherry");
         
         // Act
         String randomWord = wordList.getRandomWord();
@@ -249,7 +249,7 @@ public class WordListTest {
     }
 
     @Test
-    void testSaveAndLoadWordListFromFile(@TempDir Path tempDir) throws IOException {
+    void testSaveAndLoadWordListFromFile(@TempDir Path tempDir) throws IOException, WordList.WordListException {
         // Arrange
         Path tempFile = tempDir.resolve("test-words.txt");
         wordList.addWord("save");
@@ -271,7 +271,7 @@ public class WordListTest {
     }
 
     @Test
-    void testConstructorWithFilePath(@TempDir Path tempDir) throws IOException {
+    void testConstructorWithFilePath(@TempDir Path tempDir) throws IOException, WordList.WordListException {
         // Arrange
         Path tempFile = tempDir.resolve("constructor-test.txt");
         try (FileWriter writer = new FileWriter(tempFile.toFile())) {
@@ -411,13 +411,13 @@ public class WordListTest {
     }
 
     @Test
-    void testLoadWordsFromFileWithEmptyLines() throws IOException {
+    void testLoadWordsFromFileWithEmptyLines() throws IOException, WordList.WordListException {
         // Arrange
         File tempFile = File.createTempFile("test-empty-lines", ".txt");
         tempFile.deleteOnExit();
         
         try (FileWriter writer = new FileWriter(tempFile)) {
-            writer.write("word1\n\n  \nword2\n   word3   \n\n");
+            writer.write("apple\n\n  \nbanana\n   cherry   \n\n");
         }
         
         // Act
@@ -426,10 +426,10 @@ public class WordListTest {
         long emptyCount = words.stream().filter(String::isEmpty).count();
         
         // Assert
-        assertTrue(words.contains("word1"), "Should contain word1");
-        assertTrue(words.contains("word2"), "Should contain word2");
-        assertTrue(words.contains("word3"), "Should contain word3");
-        assertTrue(words.contains(""), "Current implementation includes empty strings from empty lines");
-        assertEquals(3, emptyCount, "Should have 3 empty strings from the empty/whitespace lines");
+        assertTrue(words.contains("apple"), "Should contain apple");
+        assertTrue(words.contains("banana"), "Should contain banana");
+        assertTrue(words.contains("cherry"), "Should contain cherry");
+        assertFalse(words.contains(""), "Implementation should skip empty lines");
+        assertEquals(0, emptyCount, "Should have 0 empty strings as empty lines are skipped");
     }
 }

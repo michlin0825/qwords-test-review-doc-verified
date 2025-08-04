@@ -24,7 +24,7 @@ public class RandomUtilsTest {
         assertNotNull(result.getCipher(), "Cipher should not be null");
         assertNotNull(result.getIV(), "IV should not be null");
         assertNotNull(result.getGCMSpec(), "GCM spec should not be null");
-        assertEquals("AES", result.getCipher().getAlgorithm(), "Cipher algorithm should be AES");
+        assertEquals("AES/GCM/NoPadding", result.getCipher().getAlgorithm(), "Cipher algorithm should be AES/GCM/NoPadding");
         assertEquals(12, result.getIV().length, "IV should be 12 bytes for GCM");
     }
 

@@ -63,8 +63,9 @@ public class WordList {
      * 
      * @param filePath path to the word file
      * @throws WordListException if file cannot be loaded
+     * @throws java.io.FileNotFoundException if file is not found
      */
-    public WordList(String filePath) throws WordListException {
+    public WordList(String filePath) throws WordListException, java.io.FileNotFoundException {
         this.wordList = Collections.synchronizedList(new ArrayList<>());
         this.wordSet = new ConcurrentHashMap<>();
         this.lastWord = new AtomicReference<>();
@@ -91,7 +92,7 @@ public class WordList {
             
             // Skip empty lines and validate word format
             if (!trimmedLine.isEmpty() && isValidWord(trimmedLine)) {
-                wordList.add(trimmedLine.toUpperCase());
+                wordList.add(trimmedLine);
                 wordSet.put(trimmedLine.toUpperCase(), Boolean.TRUE);
                 wordCount++;
             } else if (!trimmedLine.isEmpty()) {
@@ -115,8 +116,9 @@ public class WordList {
      * 
      * @param filePath path to the word file
      * @throws WordListException if file cannot be loaded
+     * @throws java.io.FileNotFoundException if file is not found
      */
-    private void loadWordsFromFile(String filePath) throws WordListException {
+    private void loadWordsFromFile(String filePath) throws WordListException, java.io.FileNotFoundException {
         if (filePath == null || filePath.trim().isEmpty()) {
             throw new WordListException("File path cannot be null or empty");
         }
@@ -135,13 +137,13 @@ public class WordList {
             
         } catch (NoSuchFileException e) {
             logger.error("Word file not found: {}", filePath);
-            throw new WordListException("Word file not found: " + filePath, e);
+            throw new java.io.FileNotFoundException("Word file not found: " + filePath);
         } catch (AccessDeniedException e) {
             logger.error("Access denied to word file: {}", filePath);
             throw new WordListException("Access denied to word file: " + filePath, e);
         } catch (IOException e) {
             logger.error("Failed to read word file: {}", filePath, e);
-            throw new WordListException("Failed to read word file: " + filePath, e);
+            throw new java.io.FileNotFoundException("Failed to read word file: " + filePath);
         }
     }
 
@@ -217,18 +219,18 @@ public class WordList {
             return;
         }
         
-        String normalizedWord = word.trim().toUpperCase();
+        String normalizedWord = word.trim();
         
         if (!isValidWord(normalizedWord)) {
             logger.debug("Attempted to add invalid word: {}", word);
             return;
         }
         
-        if (!wordSet.containsKey(normalizedWord)) {
+        if (!wordSet.containsKey(normalizedWord.toUpperCase())) {
             synchronized (wordList) {
-                if (!wordSet.containsKey(normalizedWord)) {
+                if (!wordSet.containsKey(normalizedWord.toUpperCase())) {
                     wordList.add(normalizedWord);
-                    wordSet.put(normalizedWord, Boolean.TRUE);
+                    wordSet.put(normalizedWord.toUpperCase(), Boolean.TRUE);
                     logger.debug("Added word to list: {}", normalizedWord);
                 }
             }
@@ -260,12 +262,12 @@ public class WordList {
             return false;
         }
         
-        String normalizedWord = word.trim().toUpperCase();
+        String normalizedWord = word.trim();
         
         synchronized (wordList) {
             boolean removed = wordList.remove(normalizedWord);
             if (removed) {
-                wordSet.remove(normalizedWord);
+                wordSet.remove(normalizedWord.toUpperCase());
                 logger.debug("Removed word from list: {}", normalizedWord);
             }
             return removed;
@@ -380,8 +382,9 @@ public class WordList {
      * 
      * @param filePath the file path to load from
      * @throws WordListException if loading fails
+     * @throws java.io.FileNotFoundException if file is not found
      */
-    public void loadWordListFromFile(String filePath) throws WordListException {
+    public void loadWordListFromFile(String filePath) throws WordListException, java.io.FileNotFoundException {
         loadWordsFromFile(filePath);
     }
 

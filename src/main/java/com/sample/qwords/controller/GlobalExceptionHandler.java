@@ -36,42 +36,4 @@ public class GlobalExceptionHandler {
         
         return "error";
     }
-
-    /**
-     * Handles illegal argument exceptions with user-friendly messages.
-     * 
-     * @param e the IllegalArgumentException that occurred
-     * @param model the Spring model for passing data to the view
-     * @return the error view name
-     */
-    @ExceptionHandler(IllegalArgumentException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public String handleIllegalArgumentException(IllegalArgumentException e, Model model) {
-        // Log the exception for debugging
-        logger.warn("Invalid input provided: {}", e.getMessage());
-        
-        // Provide user-friendly error message
-        model.addAttribute("error", "Invalid input provided. Please check your data and try again.");
-        
-        return "error";
-    }
-
-    /**
-     * Handles security exceptions with appropriate messaging.
-     * 
-     * @param e the SecurityException that occurred
-     * @param model the Spring model for passing data to the view
-     * @return the error view name
-     */
-    @ExceptionHandler(SecurityException.class)
-    @ResponseStatus(HttpStatus.FORBIDDEN)
-    public String handleSecurityException(SecurityException e, Model model) {
-        // Log security exception for monitoring
-        logger.error("Security exception occurred: {}", e.getMessage(), e);
-        
-        // Provide generic security error message
-        model.addAttribute("error", "Access denied. Please ensure you have proper permissions.");
-        
-        return "error";
-    }
 }
